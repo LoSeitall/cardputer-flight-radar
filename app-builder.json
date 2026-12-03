@@ -1,6 +1,7 @@
 {
   "app_name": "Flight Radar",
   "package_name": "flightradar",
+  "bin_name": "flightradar",
   "version": "0.1.0",
   "description": "ADS-B flight radar for CardputerZero",
 
@@ -13,7 +14,8 @@
     ],
     "icon": "assets/images/template.png",
     "license": "MIT",
-    "author": { "display_name": "Flight Radar Contributors" },
+    "source_repo": "https://github.com/LoSeitall/cardputer-flight-radar",
+    "author": { "github": "LoSeitall", "display_name": "Flight Radar Contributors" },
     "share_code": "FLTR",
     "permissions": {
       "camera": false,

@@ -42,10 +42,14 @@ endif()
 
 include(FetchContent)
 
-find_package(Threads REQUIRED)
-
 set(FLIGHT_HAVE_CURL OFF)
 set(FLIGHT_CURL_TARGET "")
+set(FLIGHT_THREADS_TARGET "")
+
+if(USE_DESKTOP)
+    find_package(Threads REQUIRED)
+    set(FLIGHT_THREADS_TARGET Threads::Threads)
+endif()
 
 
 # lvgl - main ui framework
@@ -351,6 +355,7 @@ else()
     if(NOT M_LIBRARY)
         message(FATAL_ERROR "Missing math library in BSP sysroot: ${CM0_SYSROOT}")
     endif()
+    set(FLIGHT_THREADS_TARGET "${PTHREAD_LIBRARY}")
 
     cm0_find_header(CURL_INCLUDE_DIR curl/curl.h
         "${CM0_SYSROOT}/usr/include/${CM0_MULTIARCH}"
@@ -601,7 +606,7 @@ target_link_libraries(logger
 target_link_libraries(${PROJECT_NAME}_model
     PUBLIC
         logger
-        Threads::Threads
+        ${FLIGHT_THREADS_TARGET}
 )
 
 if(FLIGHT_CURL_TARGET)
