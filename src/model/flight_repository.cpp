@@ -9,7 +9,7 @@ namespace flight {
 namespace {
 
 constexpr int64_t kStaleAfterMs = 60000;
-constexpr double kMaxDeadReckonSeconds = 15.0;
+constexpr double kMaxDeadReckonSeconds = 600.0;
 constexpr double kPi = 3.14159265358979323846;
 constexpr double kDegToRad = kPi / 180.0;
 
@@ -88,6 +88,9 @@ Snapshot FlightRepository::snapshot(int64_t now_ms) const {
     snapshot.offline = offline_;
     snapshot.source = source_;
     snapshot.error = error_;
+    snapshot.quota_limit = quota_limit_;
+    snapshot.quota_remaining = quota_remaining_;
+    snapshot.next_request_ms = next_request_ms_;
     snapshot.aircraft.reserve(aircraft_.size());
 
     for (const auto& aircraft : aircraft_) {
@@ -123,6 +126,13 @@ void FlightRepository::set_status(bool ok,
         }
         error_ = std::move(error);
     }
+}
+
+void FlightRepository::set_quota(int limit, int remaining, int64_t next_request_ms) {
+    std::lock_guard<std::mutex> lock(mutex_);
+    quota_limit_ = limit;
+    quota_remaining_ = remaining;
+    next_request_ms_ = next_request_ms;
 }
 
 void FlightRepository::set_center(double lat, double lon) {

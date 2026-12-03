@@ -37,6 +37,10 @@ struct Snapshot {
     bool offline{true};
     std::string source{"--"};
     std::string error;
+
+    int quota_limit{-1};
+    int quota_remaining{-1};
+    int64_t next_request_ms{0};
 };
 
 double distance_nm(double lat1, double lon1, double lat2, double lon2);

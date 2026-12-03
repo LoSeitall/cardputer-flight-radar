@@ -16,6 +16,7 @@ public:
     Snapshot snapshot(int64_t now_ms) const;
 
     void set_status(bool ok, std::string source, std::string error, int64_t now_ms);
+    void set_quota(int limit, int remaining, int64_t next_request_ms);
     void set_center(double lat, double lon);
     void set_radius_km(double radius_km);
     void cycle_radius();
@@ -35,6 +36,10 @@ private:
     bool offline_{true};
     std::string source_{"--"};
     std::string error_;
+
+    int quota_limit_{-1};
+    int quota_remaining_{-1};
+    int64_t next_request_ms_{0};
 };
 
 } // namespace flight

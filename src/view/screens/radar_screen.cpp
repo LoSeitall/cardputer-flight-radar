@@ -170,6 +170,13 @@ void RadarScreen::update(const flight::Snapshot& snapshot, const std::string& se
     lv_label_set_text(title_label_, buffer);
 
     std::snprintf(buffer, sizeof(buffer), "%zu AC", snapshot.aircraft.size());
+    if (snapshot.quota_remaining >= 0) {
+        std::snprintf(buffer,
+                      sizeof(buffer),
+                      "%zu AC Q%d",
+                      snapshot.aircraft.size(),
+                      snapshot.quota_remaining);
+    }
     lv_label_set_text(count_label_, buffer);
 
     int64_t age_ms = -1;

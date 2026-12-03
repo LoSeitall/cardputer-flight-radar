@@ -51,7 +51,7 @@ struct CommandLineOptions {
     double lat{39.9042};
     double lon{116.4074};
     double radius_km{100.0};
-    int poll_seconds{5};
+    int poll_seconds{0};
     std::string screenshot_path;
     int screenshot_delay_ms{12000};
 };
@@ -90,8 +90,8 @@ CommandLineOptions parse_options(int argc, char** argv) {
         }
         else if (std::strcmp(argument, "--poll") == 0 && has_value) {
             options.poll_seconds = std::atoi(argv[++index]);
-            if (options.poll_seconds < 1) {
-                options.poll_seconds = 1;
+            if (options.poll_seconds < 0) {
+                options.poll_seconds = 0;
             }
         }
         else if (std::strcmp(argument, "--screenshot") == 0 && has_value) {

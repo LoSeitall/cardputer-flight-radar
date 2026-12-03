@@ -15,7 +15,17 @@ public:
     struct Options {
         bool replay{false};
         std::string replay_path;
-        int poll_seconds{5};
+        int poll_seconds{0};
+    };
+
+    struct FetchOutcome {
+        bool ok{false};
+        long status{0};
+        std::string error;
+        int limit{-1};
+        int remaining{-1};
+        int reset_seconds{-1};
+        int retry_after_seconds{-1};
     };
 
     explicit FlightClient(FlightRepository& repository);
@@ -32,7 +42,7 @@ public:
 
 private:
     void loop();
-    bool fetch(const std::string& url, std::string& body, std::string& error) const;
+    bool fetch(const std::string& url, std::string& body, FetchOutcome& outcome) const;
     std::string build_url(const std::string& base,
                           double lat,
                           double lon,
