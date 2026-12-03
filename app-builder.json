@@ -1,0 +1,28 @@
+{
+  "app_name": "Flight Radar",
+  "package_name": "flightradar",
+  "version": "0.1.0",
+  "description": "ADS-B flight radar for CardputerZero",
+
+  "store": {
+    "summary": "实时查看周边空域航班的迷你 ADS-B 雷达",
+    "description": "以所选城市或机场为中心，实时显示周边航班的位置、航向、高度和速度，并提供航班详情、雷达与地图视图。数据来自公开 ADS-B 社区接口，离线时展示最近一次缓存。",
+    "categories": ["日常生活", "其他"],
+    "screenshots": [
+      "screenshot/app-simulator-dark-darwin.png"
+    ],
+    "icon": "assets/images/template.png",
+    "license": "MIT",
+    "author": { "display_name": "Flight Radar Contributors" },
+    "share_code": "FLTR",
+    "permissions": {
+      "camera": false,
+      "microphone": false,
+      "imu": false,
+      "network": true,
+      "additional_hardware": false,
+      "background_service": false,
+      "external_display": false
+    }
+  }
+}
