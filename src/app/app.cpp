@@ -19,6 +19,8 @@
 
 #if USE_DESKTOP
 #include "desktop_simulator_frame.h"
+#include "src/draw/snapshot/lv_snapshot.h"
+#include <png.h>
 #else
 #include "linux_input.h"
 #if APP_USE_DRM
@@ -50,6 +52,8 @@ struct CommandLineOptions {
     double lon{116.4074};
     double radius_km{100.0};
     int poll_seconds{5};
+    std::string screenshot_path;
+    int screenshot_delay_ms{12000};
 };
 
 bool parse_double(const char* text, double& value) {
@@ -90,12 +94,48 @@ CommandLineOptions parse_options(int argc, char** argv) {
                 options.poll_seconds = 1;
             }
         }
+        else if (std::strcmp(argument, "--screenshot") == 0 && has_value) {
+            options.screenshot_path = argv[++index];
+        }
+        else if (std::strcmp(argument, "--screenshot-delay") == 0 && has_value) {
+            options.screenshot_delay_ms = std::atoi(argv[++index]);
+            if (options.screenshot_delay_ms < 0) {
+                options.screenshot_delay_ms = 0;
+            }
+        }
         else {
             LOG_WARN("unknown argument: {}", argument);
         }
     }
     return options;
 }
+
+#if USE_DESKTOP
+bool save_snapshot(const std::string& path) {
+    lv_draw_buf_t* buffer = lv_snapshot_take(lv_screen_active(), LV_COLOR_FORMAT_ARGB8888);
+    if (buffer == nullptr) {
+        LOG_ERROR("snapshot failed: no draw buffer");
+        return false;
+    }
+
+    png_image image{};
+    image.version = PNG_IMAGE_VERSION;
+    image.width = buffer->header.w;
+    image.height = buffer->header.h;
+    image.format = PNG_FORMAT_BGRA;
+
+    const int written = png_image_write_to_file(
+        &image, path.c_str(), 0, buffer->data, static_cast<int>(buffer->header.stride), nullptr);
+    lv_draw_buf_destroy(buffer);
+
+    if (written == 0) {
+        LOG_ERROR("snapshot write failed: {}", image.message);
+        return false;
+    }
+    LOG_INFO("snapshot saved: {} ({}x{})", path, image.width, image.height);
+    return true;
+}
+#endif
 
 #if !USE_DESKTOP
 lv_display_t* init_device_display() {
@@ -169,6 +209,9 @@ int Application::run(int argc, char** argv) {
              lv_display_get_vertical_resolution(display),
              options.replay);
 
+    const uint32_t loop_started = lv_tick_get();
+    bool snapshot_taken = false;
+
     while (flight_app.running()
 #if USE_DESKTOP
            && simulator_frame.process_events()
@@ -176,6 +219,16 @@ int Application::run(int argc, char** argv) {
     ) {
         lv_timer_handler();
         lv_delay_ms(5);
+
+#if USE_DESKTOP
+        if (!options.screenshot_path.empty() && !snapshot_taken &&
+            static_cast<int64_t>(lv_tick_get()) >=
+                static_cast<int64_t>(loop_started) + options.screenshot_delay_ms) {
+            snapshot_taken = true;
+            save_snapshot(options.screenshot_path);
+            break;
+        }
+#endif
     }
 
     client.stop();
